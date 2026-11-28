@@ -1,6 +1,7 @@
 import { env } from '../config/env.js'
 import {
   authenticateUser,
+  getUserById,
   registerUser,
   signToken,
   TOKEN_TTL_DAYS,
@@ -9,11 +10,10 @@ import {
 const isProduction = env.NODE_ENV === 'production'
 
 // Cross-site deployments (separate frontend and backend domains) need SameSite=None, which requires Secure.
-const cookieOptions = {
+const baseCookieOptions = {
   httpOnly: true,
   secure: isProduction,
   sameSite: isProduction ? 'none' : 'lax',
-  maxAge: TOKEN_TTL_DAYS * 24 * 60 * 60 * 1000,
 }
 
 export async function register(req, res) {
@@ -23,6 +23,19 @@ export async function register(req, res) {
 
 export async function login(req, res) {
   const user = await authenticateUser(req.validated.body)
-  res.cookie('token', signToken(user.id), cookieOptions)
+  res.cookie('token', signToken(user.id), {
+    ...baseCookieOptions,
+    maxAge: TOKEN_TTL_DAYS * 24 * 60 * 60 * 1000,
+  })
+  res.json({ data: { user } })
+}
+
+export function logout(_req, res) {
+  res.clearCookie('token', baseCookieOptions)
+  res.status(204).end()
+}
+
+export async function me(req, res) {
+  const user = await getUserById(req.user.id)
   res.json({ data: { user } })
 }

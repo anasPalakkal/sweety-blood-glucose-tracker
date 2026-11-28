@@ -47,3 +47,13 @@ export function signToken(userId) {
     expiresIn: `${TOKEN_TTL_DAYS}d`,
   })
 }
+
+export async function getUserById(id) {
+  const user = await prisma.user.findUnique({ where: { id }, select: publicUser })
+
+  if (!user) {
+    throw new HttpError(401, 'Invalid or expired session')
+  }
+
+  return user
+}
