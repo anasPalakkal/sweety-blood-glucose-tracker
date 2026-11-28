@@ -18,3 +18,17 @@ export function todayLocal() {
   const pad = (number) => String(number).padStart(2, '0')
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
 }
+
+// All arithmetic uses UTC date-only values, so local timezones can never shift a day.
+export function getReportRanges(selectedDate) {
+  const [year, month] = selectedDate.split('-').map(Number)
+  const monthDate = (monthIndex, day) => formatDateOnly(new Date(Date.UTC(year, monthIndex, day)))
+
+  return {
+    daily: { from: selectedDate, to: selectedDate },
+    monthToDate: { from: monthDate(month - 1, 1), to: selectedDate },
+    // Day 0 of a month is the last day of the previous month, which covers month length and leap years.
+    // A negative month index rolls January back into December of the previous year.
+    previousMonth: { from: monthDate(month - 2, 1), to: monthDate(month - 1, 0) },
+  }
+}
