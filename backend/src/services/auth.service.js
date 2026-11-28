@@ -1,6 +1,6 @@
 import bcrypt from 'bcryptjs'
 import jwt from 'jsonwebtoken'
-import { Prisma } from '@prisma/client'
+import { isUniqueViolation } from '../utils/prismaErrors.js'
 import { env } from '../config/env.js'
 import { prisma } from '../lib/prisma.js'
 import { HttpError } from '../utils/httpError.js'
@@ -13,47 +13,47 @@ const publicUser = { id: true, name: true, email: true }
 const DUMMY_HASH = bcrypt.hashSync('dummy-password', BCRYPT_COST)
 
 export async function registerUser({ name, email, password }) {
-  const passwordHash = await bcrypt.hash(password, BCRYPT_COST)
+    const passwordHash = await bcrypt.hash(password, BCRYPT_COST)
 
-  try {
-    return await prisma.user.create({
-      data: { name, email, passwordHash },
-      select: publicUser,
-    })
-  } catch (error) {
-    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
-      throw new HttpError(409, 'Email is already registered', {
-        email: 'An account with this email already exists.',
-      })
+    try {
+        return await prisma.user.create({
+            data: { name, email, passwordHash },
+            select: publicUser,
+        })
+    } catch (error) {
+        if (isUniqueViolation(error)) {
+            throw new HttpError(409, 'Email is already registered', {
+                email: 'An account with this email already exists.',
+            })
+        }
+        throw error
     }
-    throw error
-  }
 }
 
 export async function authenticateUser({ email, password }) {
-  const user = await prisma.user.findUnique({ where: { email } })
-  const passwordMatches = await bcrypt.compare(password, user?.passwordHash ?? DUMMY_HASH)
+    const user = await prisma.user.findUnique({ where: { email } })
+    const passwordMatches = await bcrypt.compare(password, user?.passwordHash ?? DUMMY_HASH)
 
-  if (!user || !passwordMatches) {
-    throw new HttpError(401, 'Invalid email or password')
-  }
+    if (!user || !passwordMatches) {
+        throw new HttpError(401, 'Invalid email or password')
+    }
 
-  return { id: user.id, name: user.name, email: user.email }
+    return { id: user.id, name: user.name, email: user.email }
 }
 
 export function signToken(userId) {
-  return jwt.sign({}, env.JWT_SECRET, {
-    subject: userId,
-    expiresIn: `${TOKEN_TTL_DAYS}d`,
-  })
+    return jwt.sign({}, env.JWT_SECRET, {
+        subject: userId,
+        expiresIn: `${TOKEN_TTL_DAYS}d`,
+    })
 }
 
 export async function getUserById(id) {
-  const user = await prisma.user.findUnique({ where: { id }, select: publicUser })
+    const user = await prisma.user.findUnique({ where: { id }, select: publicUser })
 
-  if (!user) {
-    throw new HttpError(401, 'Invalid or expired session')
-  }
+    if (!user) {
+        throw new HttpError(401, 'Invalid or expired session')
+    }
 
-  return user
+    return user
 }
