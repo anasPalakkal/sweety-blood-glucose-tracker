@@ -1,0 +1,11 @@
+node_modules/
+dist/
+build/
+coverage/
+*.log
+Thumbs.db
+
+# environment files: only the examples are committed
+.env
+.env.*
+!.env.example
