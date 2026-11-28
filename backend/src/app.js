@@ -4,6 +4,7 @@ import cookieParser from 'cookie-parser'
 import { env } from './config/env.js'
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js'
 import authRoutes from './routes/auth.routes.js'
+import readingRoutes from './routes/readings.routes.js'
 
 const app = express()
 
@@ -16,6 +17,7 @@ app.get('/api/health', (_req, res) => {
 })
 
 app.use('/api/auth', authRoutes)
+app.use('/api/readings', readingRoutes)
 app.use(notFoundHandler)
 app.use(errorHandler)
 
