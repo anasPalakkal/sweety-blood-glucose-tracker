@@ -9,11 +9,12 @@ const isBlank = (input) => input === undefined || input === null || input === ''
 const requiredOrInvalid = (requiredMessage, invalidMessage) => (issue) =>
   isBlank(issue.input) ? requiredMessage : invalidMessage
 
-const dateField = z
+const calendarDate = z
   .string({ error: requiredOrInvalid('Date is required.', 'Please enter a valid date.') })
   .min(1, 'Date is required.')
   .refine(isValidDateString, 'Please enter a valid date.')
-  .refine((value) => value <= todayLocal(), 'Date cannot be in the future.')
+
+const dateField = calendarDate.refine((value) => value <= todayLocal(), 'Date cannot be in the future.')
 
 const slotField = z.enum(SLOTS, {
   error: requiredOrInvalid('Please select a time slot.', 'Please select a valid time slot.'),
@@ -26,8 +27,15 @@ const valueField = z
   .min(40, VALUE_RANGE_MESSAGE)
   .max(600, VALUE_RANGE_MESSAGE)
 
-export const createReadingSchema = z.object({
-  date: dateField,
-  slot: slotField,
-  value: valueField,
-})
+const readingShape = { date: dateField, slot: slotField, value: valueField }
+
+export const createReadingSchema = z.object(readingShape)
+
+export const updateReadingSchema = z
+  .object(readingShape)
+  .partial()
+  .refine((changes) => Object.keys(changes).length > 0, 'Provide at least one field to update.')
+
+export const readingIdSchema = z.object({ id: z.uuid('Invalid reading id.') })
+
+export const listReadingsQuerySchema = z.object({ date: calendarDate.optional() })
