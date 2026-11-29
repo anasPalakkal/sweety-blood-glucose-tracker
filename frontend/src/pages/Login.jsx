@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { getFormErrors } from '../api/client.js'
 import AuthCard from '../components/AuthCard.jsx'
 import FormField from '../components/FormField.jsx'
@@ -14,7 +14,6 @@ function validate({ email, password }) {
 
 export default function Login() {
     const { login } = useAuth()
-    const { state } = useLocation()
     const [form, setForm] = useState({ email: '', password: '' })
     const [errors, setErrors] = useState({})
     const [submitting, setSubmitting] = useState(false)
@@ -47,11 +46,7 @@ export default function Login() {
                 </>
             }
         >
-            {state?.registered && (
-                <p role="status" className="alert alert-success">
-                    Account created. Please log in.
-                </p>
-            )}
+
             <form onSubmit={handleSubmit} noValidate>
                 <FormField
                     id="email"

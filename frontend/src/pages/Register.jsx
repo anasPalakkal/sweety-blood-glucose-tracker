@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import { api, getFormErrors } from '../api/client.js'
+import { Link } from 'react-router-dom'
+import { getFormErrors } from '../api/client.js'
 import AuthCard from '../components/AuthCard.jsx'
 import FormField from '../components/FormField.jsx'
+import { useAuth } from '../context/AuthContext.jsx'
 
 const EMAIL_PATTERN = /^\S+@\S+\.\S+$/
 
@@ -23,7 +24,7 @@ function validate({ name, email, password }) {
 }
 
 export default function Register() {
-    const navigate = useNavigate()
+    const { register } = useAuth()
     const [form, setForm] = useState({ name: '', email: '', password: '' })
     const [errors, setErrors] = useState({})
     const [submitting, setSubmitting] = useState(false)
@@ -38,8 +39,7 @@ export default function Register() {
 
         setSubmitting(true)
         try {
-            await api.post('/auth/register', form)
-            navigate('/login', { replace: true, state: { registered: true } })
+            await register(form)
         } catch (error) {
             setErrors(getFormErrors(error))
             setSubmitting(false)

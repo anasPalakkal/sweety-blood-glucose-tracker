@@ -16,17 +16,22 @@ const baseCookieOptions = {
   sameSite: isProduction ? 'none' : 'lax',
 }
 
+function setSessionCookie(res, userId) {
+  res.cookie('token', signToken(userId), {
+    ...baseCookieOptions,
+    maxAge: TOKEN_TTL_DAYS * 24 * 60 * 60 * 1000,
+  })
+}
+
 export async function register(req, res) {
   const user = await registerUser(req.validated.body)
+  setSessionCookie(res, user.id)
   res.status(201).json({ data: { user } })
 }
 
 export async function login(req, res) {
   const user = await authenticateUser(req.validated.body)
-  res.cookie('token', signToken(user.id), {
-    ...baseCookieOptions,
-    maxAge: TOKEN_TTL_DAYS * 24 * 60 * 60 * 1000,
-  })
+  setSessionCookie(res, user.id)
   res.json({ data: { user } })
 }
 
