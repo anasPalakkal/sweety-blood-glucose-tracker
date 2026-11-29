@@ -20,3 +20,9 @@ export function getApiError(error) {
 
   return { message: GENERIC_MESSAGE, fields: {} }
 }
+
+// Field-level messages when the server sent them, otherwise one message for the whole form.
+export function getFormErrors(error) {
+  const { message, fields } = getApiError(error)
+  return Object.keys(fields).length > 0 ? fields : { form: message }
+}
