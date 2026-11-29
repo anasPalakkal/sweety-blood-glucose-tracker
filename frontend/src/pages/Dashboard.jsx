@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { api } from '../api/client.js'
+import AddReadingForm from '../components/AddReadingForm.jsx'
 import DateSelector from '../components/DateSelector.jsx'
 import Header from '../components/Header.jsx'
 import ReportCard from '../components/ReportCard.jsx'
@@ -9,12 +11,19 @@ export default function Dashboard() {
   const [selectedDate, setSelectedDate] = useState(todayLocal)
   const { report, loading, error, refresh } = useReport(selectedDate)
 
+  async function handleCreate(reading) {
+    await api.post('/readings', reading)
+    refresh()
+  }
+
   return (
     <>
       <Header />
       <main className="dashboard">
         <h1>Dashboard</h1>
         <DateSelector value={selectedDate} onChange={setSelectedDate} />
+        {/* The key resets the form (date and message) whenever the selected date changes. */}
+        <AddReadingForm key={selectedDate} date={selectedDate} onCreate={handleCreate} />
 
         {error && (
           <div role="alert" className="alert alert-error report-error">
