@@ -49,6 +49,7 @@ export default function Register() {
     return (
         <AuthCard
             title="Create your account"
+            subtitle="Create an account to start tracking your readings."
             footer={
                 <>
                     Already registered? <Link to="/login">Log in</Link>

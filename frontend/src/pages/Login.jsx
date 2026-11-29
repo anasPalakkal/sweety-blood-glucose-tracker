@@ -40,6 +40,7 @@ export default function Login() {
     return (
         <AuthCard
             title="Log in"
+            subtitle="Log in to record and review your readings."
             footer={
                 <>
                     No account yet? <Link to="/register">Register</Link>

@@ -82,9 +82,8 @@ a {
 }
 
 .card {
-    width: min(100%, 420px);
     display: grid;
-    gap: 1rem;
+    gap: 1.25rem;
     padding: 1.5rem;
 }
 
@@ -109,6 +108,30 @@ a {
 .auth-footer {
     text-align: center;
     color: var(--color-muted);
+}
+
+.auth-shell {
+  width: min(100%, 400px);
+  display: grid;
+  gap: 1.25rem;
+}
+
+.auth-shell .brand {
+  font-size: 1.75rem;
+  text-align: center;
+}
+
+.auth-heading {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.auth-heading p {
+  color: var(--color-muted);
+}
+
+.auth-page .btn {
+  width: 100%;
 }
 
 /* Forms */
