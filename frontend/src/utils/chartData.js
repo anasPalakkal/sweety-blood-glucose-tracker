@@ -21,3 +21,18 @@ export function buildChartData({ from, to }, readings) {
     ...Object.fromEntries(SLOTS.map((slot) => [slot, valueBySlotAndDay.get(`${day}|${slot}`) ?? null])),
   }))
 }
+
+const TICK_STEPS = [20, 50, 100]
+
+// Picks round axis bounds and tick marks with at most about eight labels, whatever the data range.
+export function buildValueAxis(readings) {
+  const values = readings.map(({ value }) => value)
+  const low = Math.min(...values) - 10
+  const high = Math.max(...values) + 10
+  const step = TICK_STEPS.find((candidate) => (high - low) / candidate <= 8)
+  const min = Math.floor(low / step) * step
+  const max = Math.ceil(high / step) * step
+  const ticks = Array.from({ length: (max - min) / step + 1 }, (_, index) => min + index * step)
+
+  return { domain: [min, max], ticks }
+}
