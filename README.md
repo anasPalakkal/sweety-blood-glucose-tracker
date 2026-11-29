@@ -187,6 +187,36 @@ Successful responses look like `{ "data": ... }`. Errors look like `{ "error": {
 | GET | `/api/reports?date=YYYY-MM-DD` | The daily, month-to-date and previous-month reports |
 | GET | `/api/health` | Health check |
 
+## Screenshots
+
+These were taken with the demo account after running the seed script.
+
+### Login and registration
+
+![Login page](docs/screenshots/login.png)
+
+![Register page](docs/screenshots/register.png)
+
+### Dashboard
+
+The dashboard has the form for adding a reading, the readings for the selected day, and the daily, month-to-date and previous-month reports.
+
+![Dashboard](docs/screenshots/dashboard.png)
+
+Further down is the line chart of the month's readings, with one line for each time slot.
+
+![Monthly chart](docs/screenshots/chart.png)
+
+### Deleting a reading
+
+Deleting asks for confirmation first.
+
+![Delete confirmation](docs/screenshots/delete.png)
+
+### On a phone
+
+<img src="docs/screenshots/dashboard-mobile.png" alt="Dashboard on a phone-sized screen" width="320">
+
 ## Notes
 
 ### Choices I made where the brief was open
