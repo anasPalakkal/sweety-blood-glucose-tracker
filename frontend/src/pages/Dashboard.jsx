@@ -5,6 +5,7 @@ import DateSelector from '../components/DateSelector.jsx'
 import Header from '../components/Header.jsx'
 import ReportCard from '../components/ReportCard.jsx'
 import ReadingList from '../components/ReadingList.jsx'
+import MonthlyChart from '../components/MonthlyChart.jsx'
 import { useReport } from '../hooks/useReport.js'
 import { todayLocal } from '../utils/dates.js'
 
@@ -62,6 +63,7 @@ export default function Dashboard() {
                                 summary={report.previousMonth.summary}
                             />
                         </div>
+                        <MonthlyChart range={report.monthToDate.range} readings={report.monthToDate.readings} />
                         {/* The key clears any open editor and message when the selected date changes. */}
                         <ReadingList
                             key={selectedDate}
