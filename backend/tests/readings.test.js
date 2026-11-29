@@ -166,6 +166,73 @@ describe('GET /api/readings', () => {
     })
 })
 
+describe('GET /api/readings pagination', () => {
+  const listPage = (query, client = agent) => client.get('/api/readings').query(query)
+  const labels = (res) => res.body.data.readings.map(({ date, slot }) => `${date} ${slot}`)
+
+  beforeEach(async () => {
+    await fillDay()
+    await addReading({ date: '2026-11-02' }).expect(201)
+  })
+
+  it('returns the first page with defaults and pagination details', async () => {
+    const res = await listPage({})
+
+    expect(res.status).toBe(200)
+    expect(res.body.data.readings).toHaveLength(5)
+    expect(res.body.data.pagination).toEqual({ page: 1, limit: 20, total: 5, totalPages: 1 })
+  })
+
+  it('splits readings across pages without gaps or repeats', async () => {
+    const pages = await Promise.all([1, 2, 3].map((page) => listPage({ page, limit: 2 })))
+
+    expect(pages.map(labels)).toEqual([
+      ['2026-11-02 AFTER_LUNCH', '2026-11-01 MORNING_FASTING'],
+      ['2026-11-01 AFTER_BREAKFAST', '2026-11-01 AFTER_LUNCH'],
+      ['2026-11-01 AFTER_DINNER'],
+    ])
+    expect(pages[0].body.data.pagination).toEqual({ page: 1, limit: 2, total: 5, totalPages: 3 })
+  })
+
+  it('returns an empty list beyond the last page', async () => {
+    const res = await listPage({ page: 4, limit: 2 })
+
+    expect(res.status).toBe(200)
+    expect(res.body.data.readings).toEqual([])
+    expect(res.body.data.pagination.total).toBe(5)
+  })
+
+  it('counts only the signed-in user and respects the date filter', async () => {
+    const other = await loginAs('other@example.com')
+    await addReading({}, other).expect(201)
+
+    const res = await listPage({ date: DAY, limit: 3 })
+
+    expect(res.body.data.pagination).toEqual({ page: 1, limit: 3, total: 4, totalPages: 2 })
+  })
+})
+
+describe('GET /api/readings pagination validation', () => {
+  const PAGE_MESSAGE = 'Page must be a whole number of 1 or more.'
+  const LIMIT_MESSAGE = 'Limit must be a whole number between 1 and 100.'
+
+  it.each([
+    [{ page: 0 }, 'page', PAGE_MESSAGE],
+    [{ page: 'abc' }, 'page', PAGE_MESSAGE],
+    [{ page: 1.5 }, 'page', PAGE_MESSAGE],
+    [{ page: 100001 }, 'page', 'Page is out of range.'],
+    [{ limit: 0 }, 'limit', LIMIT_MESSAGE],
+    [{ limit: 101 }, 'limit', LIMIT_MESSAGE],
+    [{ limit: 2.5 }, 'limit', LIMIT_MESSAGE],
+    [{ limit: '' }, 'limit', LIMIT_MESSAGE],
+  ])('rejects %j', async (query, field, message) => {
+    const res = await agent.get('/api/readings').query(query)
+
+    expect(res.status).toBe(400)
+    expect(res.body.error.fields[field]).toBe(message)
+  })
+})
+
 describe('PATCH /api/readings/:id', () => {
     it('updates an owned reading', async () => {
         const { id } = await createReading()

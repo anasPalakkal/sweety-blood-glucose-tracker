@@ -38,4 +38,22 @@ export const updateReadingSchema = z
 
 export const readingIdSchema = z.object({ id: z.uuid('Invalid reading id.') })
 
-export const listReadingsQuerySchema = z.object({ date: calendarDate.optional() })
+const PAGE_MESSAGE = 'Page must be a whole number of 1 or more.'
+const LIMIT_MESSAGE = 'Limit must be a whole number between 1 and 100.'
+
+export const listReadingsQuerySchema = z.object({
+  date: calendarDate.optional(),
+  // Query values arrive as strings; an empty string coerces to 0 and is rejected, not defaulted.
+  page: z.coerce
+    .number({ error: PAGE_MESSAGE })
+    .int(PAGE_MESSAGE)
+    .min(1, PAGE_MESSAGE)
+    .max(100_000, 'Page is out of range.')
+    .default(1),
+  limit: z.coerce
+    .number({ error: LIMIT_MESSAGE })
+    .int(LIMIT_MESSAGE)
+    .min(1, LIMIT_MESSAGE)
+    .max(100, LIMIT_MESSAGE)
+    .default(20),
+})

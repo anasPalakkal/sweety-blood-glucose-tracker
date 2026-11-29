@@ -64,15 +64,38 @@ export function createReading(userId, { date, slot, value }) {
   })
 }
 
+const readingOrder = [{ date: 'desc' }, { slot: 'asc' }] // the slot enum is declared in day order
+
+const readingScope = (userId, date) => ({ userId, ...(date && { date: toDateOnly(date) }) })
+
 export async function listReadings(userId, { date } = {}) {
   const readings = await prisma.reading.findMany({
-    where: { userId, ...(date && { date: toDateOnly(date) }) },
-    // The slot enum is declared in chronological order, so ascending order is morning to dinner.
-    orderBy: [{ date: 'desc' }, { slot: 'asc' }],
+    where: readingScope(userId, date),
+    orderBy: readingOrder,
     select: readingFields,
   })
 
   return readings.map(toResponse)
+}
+
+export async function listReadingsPage(userId, { date, page, limit }) {
+  const where = readingScope(userId, date)
+
+  const [readings, total] = await Promise.all([
+    prisma.reading.findMany({
+      where,
+      orderBy: readingOrder,
+      skip: (page - 1) * limit,
+      take: limit,
+      select: readingFields,
+    }),
+    prisma.reading.count({ where }),
+  ])
+
+  return {
+    readings: readings.map(toResponse),
+    pagination: { page, limit, total, totalPages: Math.ceil(total / limit) },
+  }
 }
 
 export async function getReading(userId, id) {

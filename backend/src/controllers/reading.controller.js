@@ -6,8 +6,8 @@ export async function create(req, res) {
 }
 
 export async function list(req, res) {
-  const readings = await readingService.listReadings(req.user.id, req.validated.query)
-  res.json({ data: { readings } })
+  const result = await readingService.listReadingsPage(req.user.id, req.validated.query)
+  res.json({ data: result })
 }
 
 export async function getById(req, res) {
