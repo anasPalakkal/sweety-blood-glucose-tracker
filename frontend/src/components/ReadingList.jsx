@@ -72,17 +72,17 @@ export default function ReadingList({ date, readings, onUpdate, onDelete }) {
                                 />
                             ) : (
                                 <div className="reading-row">
-                                    <div>
+                                    <div className="reading-info">
                                         <strong>{SLOT_LABELS[reading.slot]}</strong>
                                         <p className="report-range">{formatDate(reading.date)}</p>
                                     </div>
                                     <p className="reading-value">
                                         {reading.value} <span>mg/dl</span>
                                     </p>
-                                    <div className="form-actions">
+                                    <div className="reading-actions">
                                         <button
                                             type="button"
-                                            className="btn btn-secondary"
+                                            className="btn btn-secondary btn-sm"
                                             aria-label={`Edit ${SLOT_LABELS[reading.slot]} reading`}
                                             onClick={() => startEditing(reading.id)}
                                         >
@@ -90,7 +90,7 @@ export default function ReadingList({ date, readings, onUpdate, onDelete }) {
                                         </button>
                                         <button
                                             type="button"
-                                            className="btn btn-danger"
+                                            className="btn btn-danger btn-sm"
                                             aria-label={`Delete ${SLOT_LABELS[reading.slot]} reading`}
                                             onClick={() => setPendingDelete(reading)}
                                             disabled={deletingId === reading.id}

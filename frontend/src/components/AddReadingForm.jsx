@@ -15,7 +15,7 @@ export default function AddReadingForm({ date, onCreate }) {
   }
 
   return (
-    <section className="panel" aria-label="Add reading">
+    <section className="panel add-reading" aria-label="Add reading">
       <h2>Add reading</h2>
       {message && (
         <p role="status" className="alert alert-success">
