@@ -68,10 +68,10 @@ const readingOrder = [{ date: 'desc' }, { slot: 'asc' }] // the slot enum is dec
 
 const readingScope = (userId, date) => ({ userId, ...(date && { date: toDateOnly(date) }) })
 
-export async function listReadings(userId, { date } = {}) {
+export async function listReadingsInRange(userId, { from, to }) {
   const readings = await prisma.reading.findMany({
-    where: readingScope(userId, date),
-    orderBy: readingOrder,
+    where: { userId, date: { gte: toDateOnly(from), lte: toDateOnly(to) } },
+    orderBy: [{ date: 'asc' }, { slot: 'asc' }],
     select: readingFields,
   })
 

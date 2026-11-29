@@ -56,6 +56,11 @@ describe('GET /api/reports for 15 October 2026', () => {
         expect(res.body.data.monthToDate).toEqual({
             range: { from: '2026-10-01', to: '2026-10-15' },
             summary: { count: 3, highest: 140, lowest: 95, average: 111.7 },
+            readings: [
+                { id: expect.any(String), date: '2026-10-01', slot: 'AFTER_LUNCH', value: 100 },
+                { id: expect.any(String), date: '2026-10-15', slot: 'MORNING_FASTING', value: 95 },
+                { id: expect.any(String), date: '2026-10-15', slot: 'AFTER_DINNER', value: 140 },
+            ],
         })
     })
 
@@ -125,6 +130,7 @@ describe('GET /api/reports statistics', () => {
         expect(res.body.data.daily.summary).toEqual(EMPTY_SUMMARY)
         expect(res.body.data.daily.readings).toEqual([])
         expect(res.body.data.monthToDate.summary).toEqual(EMPTY_SUMMARY)
+        expect(res.body.data.monthToDate.readings).toEqual([])
         expect(res.body.data.previousMonth.summary).toEqual(EMPTY_SUMMARY)
     })
 
@@ -146,22 +152,23 @@ describe('GET /api/reports access and validation', () => {
 
         expect(res.body.data.daily.summary).toEqual(EMPTY_SUMMARY)
         expect(res.body.data.monthToDate.summary).toEqual(EMPTY_SUMMARY)
+        expect(res.body.data.monthToDate.readings).toEqual([])
         expect(res.body.data.previousMonth.summary).toEqual(EMPTY_SUMMARY)
     })
 
-  it('rejects a missing or invalid date', async () => {
-    const missing = await agent.get('/api/reports')
-    expect(missing.status).toBe(400)
-    expect(missing.body.error.fields.date).toBe('Date is required.')
+    it('rejects a missing or invalid date', async () => {
+        const missing = await agent.get('/api/reports')
+        expect(missing.status).toBe(400)
+        expect(missing.body.error.fields.date).toBe('Date is required.')
 
-    const invalid = await getReport('2026-13-45')
-    expect(invalid.status).toBe(400)
-    expect(invalid.body.error.fields.date).toBe('Please enter a valid date.')
+        const invalid = await getReport('2026-13-45')
+        expect(invalid.status).toBe(400)
+        expect(invalid.body.error.fields.date).toBe('Please enter a valid date.')
 
-    const tooOld = await getReport('0002-03-10')
-    expect(tooOld.status).toBe(400)
-    expect(tooOld.body.error.fields.date).toBe('Please enter a valid date.')
-  })
+        const tooOld = await getReport('0002-03-10')
+        expect(tooOld.status).toBe(400)
+        expect(tooOld.body.error.fields.date).toBe('Please enter a valid date.')
+    })
 
     it('rejects unauthenticated requests', async () => {
         await request(app).get('/api/reports').query({ date: '2026-10-15' }).expect(401)
